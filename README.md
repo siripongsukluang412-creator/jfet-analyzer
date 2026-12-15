@@ -15,6 +15,64 @@ Lab 05 · ENG29 2121 Computer Programming for Electrical Engineers · Individual
 
 ---
 
+## หลักฐานการตรวจสอบ (Lab 05 Step 7)
+
+### Transfer characteristic
+
+![Transfer Characteristic](outputs/transfer_curve.png)
+
+### ตารางตรวจสอบ J1–J6
+
+| Case | Input | Expected | Observed | PASS/FAIL |
+|---|---|---|---|---|
+| **J1** | `IDSS=8 mA, VP=-4 V, VGS=0 V` | `ID = 8.000 mA` (= IDSS) | `ID = 8.000 mA` | **PASS** |
+| **J2** | `IDSS=8 mA, VP=-4 V, VGS=VP=-4 V` | `ID = 0.000 mA` (cutoff) | `ID = 0.000 mA` | **PASS** |
+| **J3** | `IDSS=8 mA, VP=-4 V, VGS=-2 V` | `ID = 8(1-0.5)² = 2.000 mA` | `ID = 2.000 mA` | **PASS** |
+| **J4** | `VDD=15 V, RD=2 kΩ, RS=1 kΩ, IDSS=8 mA, VP=-4 V` | `IDQ=2.000 mA, VGSQ=-2.000 V, VDSQ=9.000 V` (SATURATION) | Q-point ตรงทุกค่า, `VDS=9.000 >= VDS_sat=2.000` | **PASS** |
+| **J5** | `VDD=6 V` (อื่นเดิม) | ไม่มี Q-point, `MODEL_UNSATISFIABLE`, exit 3 | `MODEL_UNSATISFIABLE`, `VDS=0.000 < VDS_sat=2.000`, exit 3 | **PASS** |
+| **J6** | `--vp 4` และ `--vdd 0` | `INVALID_INPUT`, exit 2 | `INVALID_INPUT: VP must be ...` / `INVALID_INPUT: VDD must be > 0`, exit 2 | **PASS** |
+
+### ตัวอย่างการคำนวณมือ (manual reference)
+
+#### J3 — Transfer ที่ `VGS = -2 V`
+
+```text
+ID = IDSS(1 - VGS/VP)^2
+   = 8(1 - (-2)/(-4))^2
+   = 8(1 - 0.5)^2
+   = 8(0.25)
+   = 2.000 mA
+```
+
+อยู่ในโดเมน `VP (-4 V) <= VGS (-2 V) <= 0 V` (saturation)
+
+#### J4 — Self-bias Q-point (`VDD=15 V`, `RD=2 kΩ`, `RS=1 kΩ`)
+
+```text
+a = RS/|VP| = 1/4 = 0.25
+0.5 ID^2 - 5 ID + 8 = 0
+  ×2 → ID^2 - 10 ID + 16 = 0 → (ID - 2)(ID - 8) = 0
+  รากที่ 1: ID = 2 mA → VGS = -2 V → VP(-4) <= -2 <= 0 ✓ PHYSICAL
+  รากที่ 2: ID = 8 mA → VGS = -8 V < VP(-4) ✗ REJECT
+IDQ     = 2.000 mA
+VGSQ    = -2.000 V
+VDSQ    = 15 - 2(2 + 1) = 9.000 V
+VDS_sat = VGSQ - VP = 2.000 V
+  ตรวจ saturation: VDSQ (9.000 V) >= VDS_sat (2.000 V) → PASS
+```
+
+### Cross-check: analytic vs bisection
+
+| Case | Analytic `IDQ` (mA) | Bisection `IDQ` (mA) | \|diff\| (mA) | Result |
+|---|---|---|---|---|
+| J4 | 2.000000000 | 2.000000000 | 0.000e+00 | PASS |
+| V6 | 0.910234000 | 0.910234316 | 1.856e-13 | PASS |
+
+รายละเอียดทั้งหมด (ผลรันจริงทุกเคส + หลักฐาน) อยู่ใน
+[`docs/validation.md`](docs/validation.md)
+
+---
+
 ## ความต้องการของระบบ
 
 | รายการ | ค่า |
@@ -182,9 +240,10 @@ jfet-analyzer/
 
 ## การตรวจสอบ (validation)
 
-`docs/validation.md` บันทึกผลรันจริง 4 เคสตามใบงาน (J1, J3, J4, J5) + เคสเสริม
+`docs/validation.md` บันทึกผลรันจริง 6 เคสตามใบงาน (J1–J6) + เคสเสริม
 พร้อมการคำนวณมือแบบ closed form, ตารางเทียบ analytic vs bisection และเคสอินพุตผิด
-สรุป: ทุกเคส PASS
+สรุป: ทุกเคส PASS — ตารางสรุป, กราฟ transfer curve และตัวอย่างการคำนวณมือ
+แสดงอยู่ที่หัวข้อ [หลักฐานการตรวจสอบ](#หลักฐานการตรวจสอบ-lab-05-step-7) ด้านบน
 
 ---
 

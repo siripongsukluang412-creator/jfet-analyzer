@@ -32,24 +32,26 @@ ID = [ (2*IDSS*a + 1) ± sqrt(4*IDSS*a + 1) ] / (2*IDSS*a^2)
 
 ---
 
-## 2. สรุปผล (4 เคสตามใบงาน + เคสเสริม)
+## 2. สรุปผล (6 เคส J1–J6 + เคสเสริม)
 
-| # | เคส | Input | ค่าคาดหวัง (คำนวณมือ) | ค่าที่วัดได้จริง | ผล |
-|---|---|---|---|---|---|
-| **J1** | Transfer ที่ `VGS = 0` | `IDSS=8, VP=-4` | `ID = 8.000 mA` (= IDSS) | `8.000 mA` | **PASS** |
-| **J3** | Transfer ที่ `VGS = -2 V` | `IDSS=8, VP=-4` | `ID = 8(1-0.5)² = 2.000 mA` | `2.000 mA` | **PASS** |
-| **J4** | Self-bias Q-point | `VDD=15, RD=2, RS=1, IDSS=8, VP=-4` | `IDQ=2.000 mA, VGSQ=-2.000 V, VDSQ=9.000 V, SATURATION` | ตรงทุกค่า | **PASS** |
-| **J5** | Boundary violation | `VDD=6` (อื่นเดิม) | ไม่มี Q-point, `MODEL_UNSATISFIABLE`, `VDS=0 < VDS_sat=2` | ตรง, exit code 3 | **PASS** |
-| V6 | Stress cross-check | `IDSS=6.5, VP=-3.2, VDD=12, RD=1.5, RS=2.2` | `IDQ=0.910234 mA` | `0.910234 mA` | **PASS** |
-| V7 | Degenerate `RS = 0` | `RS=0` (อื่นเดิม) | `ID=IDSS=8`, `VDS=-1` → fail-closed | ตรง, exit code 3 | **PASS** |
-| V8 | Invalid input | `--vdd 0` | error, exit ≠ 0 | `INVALID_INPUT`, exit 2 | **PASS** |
-| V9 | Invalid model limit | `--vp 4` | error, exit ≠ 0 | `INVALID_INPUT`, exit 2 | **PASS** |
+| Case | Input | Expected | Observed | PASS/FAIL |
+|---|---|---|---|---|
+| **J1** | `IDSS=8, VP=-4, VGS=0` | `ID = 8.000 mA` (= IDSS) | `ID = 8.000 mA` | **PASS** |
+| **J2** | `IDSS=8, VP=-4, VGS=VP=-4` | `ID = 0.000 mA` (cutoff) | `ID = 0.000 mA` | **PASS** |
+| **J3** | `IDSS=8, VP=-4, VGS=-2` | `ID = 8(1-0.5)² = 2.000 mA` | `ID = 2.000 mA` | **PASS** |
+| **J4** | `VDD=15, RD=2, RS=1, IDSS=8, VP=-4` | `IDQ=2.000 mA, VGSQ=-2.000 V, VDSQ=9.000 V, SATURATION` | `IDQ=2.000 mA, VGSQ=-2.000 V, VDSQ=9.000 V`, status `SATURATION` | **PASS** |
+| **J5** | `VDD=6` (อื่นเดิม) | ไม่มี Q-point, `MODEL_UNSATISFIABLE`, `VDS=0 < VDS_sat=2` | `MODEL_UNSATISFIABLE`, `VDS=0.000 V < VDS_sat=2.000 V`, exit code 3 | **PASS** |
+| **J6** | `--vp 4` และ `--vdd 0` | `INVALID_INPUT`, exit code 2 | `INVALID_INPUT: VP must be a finite value < 0 V ...` และ `INVALID_INPUT: VDD must be > 0, got 0.0`; exit 2 ทั้งคู่ | **PASS** |
+| V6 | Stress cross-check (`IDSS=6.5, VP=-3.2, VDD=12, RD=1.5, RS=2.2`) | `IDQ=0.910234 mA` | `IDQ=0.910234 mA` | **PASS** |
+| V7 | Degenerate `RS = 0` (`RS=0`, อื่นเดิม) | `ID=IDSS=8`, `VDS=-1` → fail-closed | ตรง, exit code 3 | **PASS** |
+| V8 | Invalid input (`--vdd 0`) | error, exit ≠ 0 | `INVALID_INPUT`, exit 2 | **PASS** |
+| V9 | Invalid model limit (`--vp 4`) | error, exit ≠ 0 | `INVALID_INPUT`, exit 2 | **PASS** |
 
 ---
 
 ## 3. หลักฐานรายเคส (คำสั่งที่รัน + ผลจริง)
 
-### J1 / J3 — Shockley transfer curve
+### J1 / J2 / J3 — Shockley transfer curve
 
 ```powershell
 py src/jfet_model.py --idss 8 --vp -4
@@ -67,9 +69,20 @@ py src/jfet_model.py --idss 8 --vp -4
 คำนวณมือ:
 
 ```
-J1: ID(0)  = 8 * (1 - 0/(-4))^2  = 8 * 1     = 8.000 mA
-J3: ID(-2) = 8 * (1 - (-2)/(-4))^2 = 8 * 0.25 = 2.000 mA
-J2 (ขอบ cutoff): ID(-4) = 8 * (1 - 1)^2 = 0.000 mA  → ไม่ raise error ที่ขอบโดเมน
+J1 (endpoint, VGS = 0 V):
+  ID = 8 * (1 - 0/(-4))^2 = 8 * (1 - 0)^2 = 8 * 1 = 8.000 mA
+
+J2 (cutoff boundary, VGS = VP = -4 V):
+  ID = 8 * (1 - (-4)/(-4))^2 = 8 * (1 - 1)^2 = 8 * 0 = 0.000 mA
+  → ขอบโดเมนพอดี ไม่ raise error
+
+J3 (Transfer, VGS = -2 V):
+  ID = IDSS * (1 - VGS/VP)^2
+     = 8 * (1 - (-2)/(-4))^2
+     = 8 * (1 - 0.5)^2
+     = 8 * 0.25
+     = 2.000 mA
+  เงื่อนไขโดเมน: VP (-4 V) <= VGS (-2 V) <= 0 V ✓ (saturation region)
 ```
 
 หลักฐานประกอบ: `outputs/transfer_curve.png` — marker `VP = -4.000 V (cutoff, ID = 0 mA)`
@@ -100,12 +113,17 @@ exit=0
 
 ```
 a = RS/|VP| = 1/4 = 0.25
-0.5*ID^2 - 5*ID + 8 = 0  | ×2  →  ID^2 - 10*ID + 16 = 0  →  (ID-2)(ID-8) = 0
-ราก 8 mA → VGS = -8*1 = -8 V < VP = -4 V  → คัดออก (non-physical root)
+0.5*ID^2 - 5*ID + 8 = 0
+  ×2  →  ID^2 - 10*ID + 16 = 0  →  (ID - 2)(ID - 8) = 0
+  รากที่ 1: ID = 2 mA → VGS = -ID*RS = -2 V
+            ตรวจ VP <= VGS <= 0: -4 <= -2 <= 0 ✓ → PHYSICAL ROOT (เก็บ)
+  รากที่ 2: ID = 8 mA → VGS = -8 V
+            ตรวจ VP <= VGS <= 0: -8 < VP (-4) ✗ → REJECT (non-physical root)
 IDQ  = 2.000 mA
 VGSQ = -2.000 * 1 = -2.000 V
 VDSQ = 15 - 2*(2+1) = 9.000 V
-VDS_sat = VGSQ - VP = -2 - (-4) = 2.000 V   →  9.000 >= 2.000  → Saturation ✓
+VDS_sat = VGSQ - VP = -2 - (-4) = 2.000 V
+  ตรวจ saturation: VDSQ = 9.000 V >= VDS_sat = 2.000 V → PASS ✓
 ```
 
 ### J5 — `VDD = 6 V`: saturation model ใช้ไม่ได้ (fail-closed)
@@ -194,11 +212,21 @@ exit=3
 คำนวณมือ: `RS = 0` → `VGS = 0` → `ID = IDSS = 8 mA`; `VDS = 15 - 8*2 = -1 V` ซึ่งเป็นไปไม่ได้
 ในทางกายภาพ (ไม่มีการหารด้วยศูนย์) → fail-closed ถูกต้อง
 
-### V8 / V9 — Input validation (FR-03)
+### J6 / V8 / V9 — Input validation (FR-03)
 
 ```powershell
-py src/self_bias.py --vdd 0     # -> INVALID_INPUT: VDD must be > 0, got 0.0          exit=2
-py src/self_bias.py --vp 4      # -> INVALID_INPUT: VP must be a finite value < 0 V ... exit=2
+py src/jfet_model.py --vp 4
+py src/self_bias.py --vdd 0
+```
+
+ผลจริง:
+
+```text
+INVALID_INPUT: VP must be a finite value < 0 V for an N-channel JFET, got 4.0 V
+exit=2
+
+INVALID_INPUT: VDD must be > 0, got 0.0
+exit=2
 ```
 
 ---
