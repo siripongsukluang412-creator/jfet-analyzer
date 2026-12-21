@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FET Bias &amp; Q-Point Analyzer · ENG29 2121 Lab 06</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <p class="eyebrow">ENG29 2121 · LAB 06 · FET BIAS &amp; Q-POINT ANALYZER</p>
+        <h1>Interactive FET DC Bias &amp; Q-Point Analyzer</h1>
+        <p class="subtitle">N-Channel JFET, d-MOSFET &amp; e-MOSFET · Fixed, Self, Voltage-Divider &amp; Drain-Feedback Bias (EE01–EE09)</p>
+      </div>
+      <div class="topbar-actions">
+        <span id="caseBadge" class="case-badge">EE02</span>
+        <button id="runVerifyBtn" class="btn-secondary" type="button">ตรวจสมการ EE01–EE09</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <!-- Left Column: Controls & Schematic -->
+    <aside class="sidebar">
+      <section class="card">
+        <h2>1. เลือกกรณีตัวอย่าง (EE01–EE09)</h2>
+        <div id="presetGrid" class="preset-grid"></div>
+      </section>
+
+      <section class="card">
+        <h2>2. ชนิด FET และวงจรไบอัส</h2>
+        <div class="field-group">
+          <label for="deviceSelect">ชนิดอุปกรณ์ (N-channel)</label>
+          <select id="deviceSelect"></select>
+        </div>
+        <div class="field-group">
+          <label for="biasSelect">รูปแบบวงจรไบอัส</label>
+          <select id="biasSelect"></select>
+        </div>
+        <p id="modelFormula" class="formula-pill"></p>
+      </section>
+
+      <section class="card">
+        <h2>3. พารามิเตอร์วงจรและอุปกรณ์</h2>
+        <div id="paramsContainer" class="params-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>วงจรไบอัส (Live Schematic)</h2>
+        <div id="schematicContainer" class="svg-box"></div>
+      </section>
+    </aside>
+
+    <!-- Right Column: Results, Graphs, Equations -->
+    <div class="workspace">
+      <section id="statusBanner" class="status-banner"></section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>ผลวิเคราะห์จุดทำงาน DC (Q-Point &amp; Node Voltages)</h2>
+          <span id="crossCheckBadge" class="crosscheck-badge"></span>
+        </div>
+        <div id="metricsGrid" class="metrics-grid"></div>
+      </section>
+
+      <section class="charts-grid">
+        <div class="card">
+          <h2>A · Transfer Characteristic &times; Bias Line</h2>
+          <p class="chart-hint">จุดตัดระหว่างสมการอุปกรณ์ (Teal) กับสมการไบอัส (Orange) ให้ค่า (V<sub>GSQ</sub>, I<sub>DQ</sub>)</p>
+          <div id="transferChart" class="svg-box"></div>
+        </div>
+        <div class="card">
+          <h2>B · DC Drain Load Line &amp; Q-Point</h2>
+          <p class="chart-hint">เส้นโหลด V<sub>DS</sub> = V<sub>DD</sub> &minus; I<sub>D</sub>(R<sub>D</sub>+R<sub>S</sub>) พร้อมขอบเขต V<sub>DS(sat)</sub></p>
+          <div id="loadLineChart" class="svg-box"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>ขั้นตอนการคำนวณและตรวจสอบสมการ (Equation Walkthrough)</h2>
+        <ol id="stepsList" class="steps-list"></ol>
+        <div id="rootsBox" class="roots-box" hidden></div>
+      </section>
+
+      <section id="verifySection" class="card" hidden>
+        <div class="card-head">
+          <h2>ผลการตรวจสอบชุดมาตรฐาน EE01–EE09 และขอบเขตโมเดล</h2>
+          <button id="closeVerifyBtn" class="btn-ghost" type="button">ซ่อน</button>
+        </div>
+        <div id="verifyTableWrap" class="table-wrap"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="container footer">
+    <p>ENG29 2121 Computer Programming for Electrical Engineers · Lab 06 · Client-side Engineering Web App (ต่อยอดจาก Lab 05 <code>jfet-analyzer</code>)</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

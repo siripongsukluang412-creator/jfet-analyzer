@@ -1,4 +1,39 @@
-# N-channel JFET DC Analyzer (CLI)
+# FET Bias & Q-Point Analyzer (Lab 06 · Web UI + Lab 05 CLI)
+
+ต่อยอดจากโปรเจกต์ **Lab 05 (`jfet-analyzer`)** สู่ระบบ **Interactive Web UI** สำหรับวิเคราะห์จุดทำงาน DC (**I<sub>DQ</sub>, V<sub>GSQ</sub>, V<sub>DSQ</sub>**) ของ **N-channel FET ทั้ง 3 ตระกูล** (**JFET, d-MOSFET, e-MOSFET**) และ **วงจรไบอัส 4 รูปแบบ** (Fixed, Self-Bias, Voltage-Divider, Drain-to-Gate Feedback) ครอบคลุมกรณีศึกษา **EE01–EE09** ตามข้อกำหนด Lab 06 · ENG29 2121
+
+## วิธีเปิดใช้งาน Web UI (Lab 06)
+
+ระบบ Web UI พัฒนาด้วย HTML/CSS/ES Modules แบบ Client-side ล้วน (ไม่ต้องติดตั้ง Dependency หรือ Build เพิ่ม) สามารถเปิดใช้งานได้ผ่าน Local Web Server เช่น:
+
+- **VS Code Live Server**: คลิกขวาที่ `index.html` → *Open with Live Server*
+- **Python**: `python -m http.server 8000` แล้วเปิด `http://localhost:8000/`
+
+## ความสามารถหลัก (Lab 06)
+
+- **ครอบคลุม EE01–EE09**:
+  - **JFET**: Fixed Bias (`EE01`), Self-Bias (`EE02`), Voltage-Divider Bias (`EE03`)
+  - **d-MOSFET**: Fixed Bias (`EE04`, รองรับ `VGS > 0`), Self-Bias (`EE05`), Voltage-Divider Bias (`EE06`)
+  - **e-MOSFET**: Fixed Bias (`EE07`), Voltage-Divider Bias (`EE08`), Drain-to-Gate Feedback Bias (`EE09`)
+- **การแก้สมการและคัดเลือกรากทางฟิสิกส์**: คำนวณแบบ Analytic Quadratic พร้อม Cross-check ด้วย Bisection, คัดรากที่ไม่เชิงฟิสิกส์ออก, รายงาน Node Voltages (`VG`, `VS`, `VD`), และตรวจย่านการทำงาน (`SATURATION`, `CUTOFF`, `MODEL_UNSATISFIABLE` เมื่อเข้า Ohmic หรือ JFET Forward Gate, `INVALID_INPUT`)
+- **Live SVG Schematic**: วาดสัญลักษณ์ JFET / d-MOSFET / e-MOSFET แยกตามชนิดอุปกรณ์และวงจรไบอัส พร้อมค่า Node Voltage แบบเรียลไทม์
+- **กราฟทางวิศวกรรม**:
+  - **A · Transfer Characteristic × Bias Line** แสดงจุดตัด `(VGSQ, IDQ)`
+  - **B · DC Drain Load Line** แสดง `(VDSQ, IDQ)` และขอบเขต `VDS(sat)`
+- **ชุดตรวจสอบในตัว**: กดปุ่ม **"ตรวจสมการ EE01–EE09"** ที่มุมขวาบนเพื่อรันการทดสอบทั้ง 13 กรณี (EE01–EE09, Cutoff, Ohmic, Forward Gate, Invalid Input)
+
+### โครงสร้างไฟล์ Web UI (Lab 06)
+
+- `index.html` — หน้าเว็บหลัก
+- `css/style.css` — สไตล์และการจัดวางหน้าจอ
+- `js/fet-solver.js` — ตัวแก้สมการ DC Q-point, การตรวจย่าน Saturation/Cutoff, และ Bisection Cross-check
+- `js/schematic.js` — ตัวสร้างแผนภาพวงจร SVG แบบไดนามิก
+- `js/charts.js` — ตัวสร้างกราฟ Transfer Curve × Bias Line และ DC Drain Load Line
+- `js/app.js` — ตัวควบคุม UI, Presets EE01–EE09, Sliders และชุดทดสอบในตัว
+
+---
+
+# N-channel JFET DC Analyzer (CLI · Lab 05)
 
 เครื่องมือบรรทัดคำสั่ง (Python + matplotlib) สำหรับวิเคราะห์ **DC transfer characteristic**
 ของ N-channel JFET และหา **Q-point ของวงจร self-bias** พร้อมตรวจสอบว่า Q-point อยู่ในย่าน
