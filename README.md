@@ -246,19 +246,19 @@ py src/jfet_model.py --vp 4
 
 ---
 
-## พารามิเตอร์
+## CLI Parameters (Lab 05)
 
-| Flag | หน่วย | พิสัยที่ยอมรับ | Default | ใช้กับ |
+| Flag | Unit | Valid Range | Default | Module |
 |---|---|---|---|---|
-| `--idss` | mA | `> 0` | `8.0` | ทั้งสองโมดูล |
-| `--vp` | V | `< 0` (N-channel) | `-4.0` | ทั้งสองโมดูล |
-| `--vdd` | V | `> 0` | `15.0` | `self_bias` |
-| `--rd` | kΩ | `> 0` | `2.0` | `self_bias` |
-| `--rs` | kΩ | `>= 0` | `1.0` | `self_bias` |
-| `--points` | จุด | `11..2001` | `201` | `jfet_model` (แสดงผลเท่านั้น) |
-| `--out` | path | — | `outputs/transfer_curve.png` | `jfet_model` |
-| `--show` | — | — | ปิด | `jfet_model` |
-| `--cross-check` | — | — | ปิด | `self_bias` (bisection เทียบ analytic) |
+| `--idss` | `mA` | `> 0` | `8.0` | `jfet_model`, `self_bias` |
+| `--vp` | `V` | `< 0` (`N-channel`) | `-4.0` | `jfet_model`, `self_bias` |
+| `--vdd` | `V` | `> 0` | `15.0` | `self_bias` |
+| `--rd` | `kOhm` | `> 0` | `2.0` | `self_bias` |
+| `--rs` | `kOhm` | `>= 0` | `1.0` | `self_bias` |
+| `--points` | `points` | `11..2001` | `201` | `jfet_model` (display only) |
+| `--out` | `path` | — | `outputs/transfer_curve.png` | `jfet_model` |
+| `--show` | `flag` | — | `off` | `jfet_model` |
+| `--cross-check` | `flag` | — | `off` | `self_bias` (`bisection` vs `analytic`) |
 
 **หน่วยที่ใช้ทั้งโปรเจกต์:** mA, kΩ, V — เพราะ `1 mA × 1 kΩ = 1 V` พอดี จึงไม่มีการแปลง SI
 ภายใน และชื่อตัวแปรทุกตัวมีหน่วยต่อท้าย (`idss_ma`, `vp_v`, `rs_kohm`)
