@@ -3,17 +3,6 @@
 **Repository:** https://github.com/siripongsukluang412-creator/jfet-analyzer  
 **Scope:** Built on top of Lab 05 (`jfet-analyzer`), extending the N-channel DC Bias & Q-point analyzer to **JFET**, **d-MOSFET**, and **e-MOSFET** across **Fixed Bias**, **Self-Bias**, **Voltage-Divider Bias**, and **Drain-to-Gate Feedback** (`EE01`–`EE09`).
 
-## Quick Start (Lab 06 Web UI)
-
-Run with any static HTTP server (ES Modules require HTTP rather than `file://`):
-
-```bash
-python -m http.server 8000
-# Windows Python Launcher: py -m http.server 8000
-```
-
-Then open `http://localhost:8000/` (or right-click `index.html` in VS Code → **Open with Live Server**).
-
 ---
 
 ## 1. EE01–EE09 Coverage & Preset Status
