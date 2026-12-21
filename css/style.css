@@ -161,6 +161,43 @@ body {
   border-color: var(--navy);
 }
 
+.edge-presets {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+}
+
+.edge-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--amber);
+  margin-bottom: 6px;
+}
+
+.edge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.edge-btn {
+  border: 1px solid #e6c4a4;
+  background: var(--amber-soft);
+  color: #8a430c;
+  border-radius: 6px;
+  padding: 6px 5px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.edge-btn:hover { background: #fde6cf; }
+.edge-btn.active {
+  background: var(--amber);
+  color: #fff;
+  border-color: var(--amber);
+}
+
 .field-group {
   margin-bottom: 10px;
 }

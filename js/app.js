@@ -149,10 +149,36 @@ function loadPreset(code) {
   update();
 }
 
+function loadEdgePreset(edgeKey) {
+  if (edgeKey === 'cutoff') {
+    state.device = 'emosfet';
+    state.bias = 'fixed';
+    state.params = { ...PRESETS[6].params, vg: 1.5 };
+    state.activePreset = 'edge:cutoff';
+  } else if (edgeKey === 'ohmic') {
+    state.device = 'jfet';
+    state.bias = 'self';
+    state.params = { ...PRESETS[1].params, vdd: 6 };
+    state.activePreset = 'edge:ohmic';
+  } else if (edgeKey === 'fwdgate') {
+    state.device = 'jfet';
+    state.bias = 'fixed';
+    state.params = { ...PRESETS[0].params, vg: 1.0 };
+    state.activePreset = 'edge:fwdgate';
+  }
+  els.deviceSelect.value = state.device;
+  syncBiasOptions();
+  renderParamControls();
+  update();
+}
+
 function update() {
   // Highlight active preset
   document.querySelectorAll('.preset-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.code === state.activePreset);
+  });
+  document.querySelectorAll('.edge-btn').forEach((btn) => {
+    btn.classList.toggle('active', `edge:${btn.dataset.edge}` === state.activePreset);
   });
 
   const result = solveFetBias(state.device, state.bias, state.params);
@@ -215,6 +241,16 @@ function update() {
   }
 }
 
+function formatKeyInputs(device, bias, p) {
+  const parts = [`VDD=${p.vdd}V`, `RD=${p.rd}kΩ`];
+  if (bias === 'fixed') parts.push(`VG=${p.vg}V`);
+  if (bias === 'self' || bias === 'divider') parts.push(`RS=${p.rs}kΩ`);
+  if (bias === 'divider') parts.push(`R1=${p.r1}kΩ`, `R2=${p.r2}kΩ`);
+  if (device === 'emosfet') parts.push(`VT=${p.vt}V`, `K=${p.k}mA/V²`);
+  else parts.push(`IDSS=${p.idss}mA`, `VP=${p.vp}V`);
+  return parts.join(', ');
+}
+
 function runVerificationSuite() {
   const checks = [
     ...PRESETS.map((p) => {
@@ -222,8 +258,9 @@ function runVerificationSuite() {
       const pass = res.status === 'SATURATION' && res.isModelValid;
       return {
         name: `${p.code} (${DEVICES[p.device].shortName} ${BIASES[p.bias].name})`,
+        inputs: formatKeyInputs(p.device, p.bias, p.params),
         expected: 'SATURATION',
-        observed: `${res.status} | IDQ=${fmt(res.idq)} mA, VGSQ=${fmt(res.vgsq)} V, VDSQ=${fmt(res.vdsq)} V`,
+        observed: `${res.status} | IDQ=${fmt(res.idq)} mA, VGSQ=${fmt(res.vgsq)} V, VDSQ=${fmt(res.vdsq)} V (VG=${fmt(res.vgNode)}V, VS=${fmt(res.vsNode)}V, VD=${fmt(res.vdNode)}V)`,
         pass,
       };
     }),
@@ -231,9 +268,10 @@ function runVerificationSuite() {
       const p = { ...PRESETS[6].params, vg: 1.5 }; // EE07 with VG < VT
       const res = solveFetBias('emosfet', 'fixed', p);
       return {
-        name: 'EE07-Cutoff (VG=1.5 V < VT=2 V)',
+        name: 'EE07-Cutoff (VG < VT)',
+        inputs: formatKeyInputs('emosfet', 'fixed', p),
         expected: 'CUTOFF (ID=0)',
-        observed: `${res.status} | IDQ=${fmt(res.idq)} mA`,
+        observed: `${res.status} | IDQ=${fmt(res.idq)} mA, VGSQ=${fmt(res.vgsq)} V, VDSQ=${fmt(res.vdsq)} V`,
         pass: res.status === 'CUTOFF' && res.idq === 0,
       };
     })(),
@@ -242,6 +280,7 @@ function runVerificationSuite() {
       const res = solveFetBias('jfet', 'self', p);
       return {
         name: 'EE02-Ohmic (VDD=6 V)',
+        inputs: formatKeyInputs('jfet', 'self', p),
         expected: 'MODEL_UNSATISFIABLE',
         observed: `${res.status} | VDS=${fmt(res.vdsq)} V < VDS(sat)=${fmt(res.vdsSat)} V`,
         pass: res.status === 'MODEL_UNSATISFIABLE' && !res.isModelValid,
@@ -251,9 +290,10 @@ function runVerificationSuite() {
       const p = { ...PRESETS[0].params, vg: 1.0 }; // EE01 JFET with VGS > 0
       const res = solveFetBias('jfet', 'fixed', p);
       return {
-        name: 'EE01-ForwardGate (VG=+1 V)',
+        name: 'EE01-ForwardGate (VGS > 0)',
+        inputs: formatKeyInputs('jfet', 'fixed', p),
         expected: 'MODEL_UNSATISFIABLE',
-        observed: `${res.status}`,
+        observed: `${res.status} | VGS=${fmt(res.vgsq)} V > 0 V`,
         pass: res.status === 'MODEL_UNSATISFIABLE' && !res.isModelValid,
       };
     })(),
@@ -262,6 +302,7 @@ function runVerificationSuite() {
       const res = solveFetBias('jfet', 'self', p);
       return {
         name: 'Invalid Input (VP = +4 V)',
+        inputs: 'VP=+4V',
         expected: 'INVALID_INPUT',
         observed: `${res.status}`,
         pass: res.status === 'INVALID_INPUT',
@@ -272,6 +313,7 @@ function runVerificationSuite() {
   const rows = checks.map((c) => `
     <tr>
       <td><strong>${c.name}</strong></td>
+      <td><small>${c.inputs}</small></td>
       <td>${c.expected}</td>
       <td><code>${c.observed}</code></td>
       <td><span class="${c.pass ? 'pill-pass' : 'pill-fail'}">${c.pass ? 'PASS' : 'FAIL'}</span></td>
@@ -280,7 +322,7 @@ function runVerificationSuite() {
 
   els.verifyTableWrap.innerHTML = `
     <table>
-      <thead><tr><th>Case</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead>
+      <thead><tr><th>Case</th><th>Input Parameters</th><th>Expected</th><th>Observed (Q-Point &amp; Nodes)</th><th>Result</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
   `;
@@ -306,6 +348,10 @@ els.biasSelect.addEventListener('change', () => {
 els.runVerifyBtn.addEventListener('click', runVerificationSuite);
 els.closeVerifyBtn.addEventListener('click', () => {
   els.verifySection.hidden = true;
+});
+
+document.querySelectorAll('.edge-btn').forEach((btn) => {
+  btn.addEventListener('click', () => loadEdgePreset(btn.dataset.edge));
 });
 
 initSelectors();
