@@ -1,13 +1,13 @@
 # FET Bias & Q-Point Analyzer (Lab 06 · Web UI + Lab 05 CLI)
 
-ต่อยอดจากโปรเจกต์ **Lab 05 (`jfet-analyzer`)** สู่ระบบ **Interactive Web UI** สำหรับวิเคราะห์จุดทำงาน DC (**I<sub>DQ</sub>, V<sub>GSQ</sub>, V<sub>DSQ</sub>**) ของ **N-channel FET ทั้ง 3 ตระกูล** (**JFET, d-MOSFET, e-MOSFET**) และ **วงจรไบอัส 4 รูปแบบ** (Fixed, Self-Bias, Voltage-Divider, Drain-to-Gate Feedback) ครอบคลุมกรณีศึกษา **EE01–EE09** ตามข้อกำหนด Lab 06 · ENG29 2121
+ต่อยอดจากโปรเจกต์ **Lab 05 (`jfet-analyzer`)** สู่ระบบ **Interactive Web UI** สำหรับวิเคราะห์จุดทำงาน DC (`IDQ`, `VGSQ`, `VDSQ`) ของ **N-channel FET ทั้ง 3 ตระกูล** (**JFET, d-MOSFET, e-MOSFET**) และ **วงจรไบอัส 4 รูปแบบ** (**Fixed Bias, Self-Bias, Voltage-Divider Bias, Drain-to-Gate Feedback Bias**) ครอบคลุมกรณีศึกษา **EE01–EE09** ตามข้อกำหนด Lab 06 · ENG29 2121
 
 ## วิธีเปิดใช้งาน Web UI (Lab 06)
 
-ระบบ Web UI พัฒนาด้วย HTML/CSS/ES Modules แบบ Client-side ล้วน (ไม่ต้องติดตั้ง Dependency หรือ Build เพิ่ม) สามารถเปิดใช้งานได้ผ่าน Local Web Server เช่น:
+ระบบ Web UI พัฒนาด้วย HTML/CSS/ES Modules แบบ Client-side ล้วน (ไม่ต้องติดตั้ง Dependency หรือ Build เพิ่ม) สามารถเปิดใช้งานผ่าน Local Web Server ได้ดังนี้:
 
-- **VS Code Live Server**: คลิกขวาที่ `index.html` → *Open with Live Server*
-- **Python**: `python -m http.server 8000` แล้วเปิด `http://localhost:8000/`
+1. **VS Code Live Server**: เปิดโฟลเดอร์โปรเจกต์ใน VS Code แล้วคลิกขวาที่ `index.html` → เลือก **Open with Live Server**
+2. **Python HTTP Server**: รัน `py -m http.server 8000` (หรือ `python -m http.server 8000`) ในโฟลเดอร์โปรเจกต์ แล้วเปิดเบราว์เซอร์ไปที่ `http://localhost:8000/`
 
 ## ความสามารถหลัก (Lab 06)
 
