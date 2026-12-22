@@ -38,9 +38,11 @@ Unit contract: `1 mA * 1 kOhm = 1 V` (no silent unit conversions).
 
 | Case | Device & Bias | Inputs | `I_DQ` (`mA`) | `V_GSQ` (`V`) | `V_DSQ` (`V`) | `V_G` (`V`) | `V_S` (`V`) | `V_D` (`V`) | Operating Status |
 |---|---|---|---|---|---|---|---|---|---|
+| `EE01` | `JFET` `Fixed Bias` | `VDD=15V, RD=2kOhm, RS=0kOhm, VG=-1.5V, IDSS=8mA, VP=-4V` | `3.125` | `-1.500` | `8.750` | `-1.500` | `0.000` | `8.750` | `SATURATION` (`MODEL_VALID`) |
 | `EE02` | `JFET` `Self-Bias` | `VDD=15V, RD=2kOhm, RS=1kOhm, IDSS=8mA, VP=-4V` | `2.000` | `-2.000` | `9.000` | `0.000` | `2.000` | `11.000` | `SATURATION` (`MODEL_VALID`) |
 | `EE03` | `JFET` `Voltage-Divider Bias` | `VDD=15V, RD=1kOhm, RS=1kOhm, R1=400kOhm, R2=100kOhm, IDSS=8mA, VP=-4V` | `4.127` | `-1.127` | `6.746` | `3.000` | `4.127` | `10.873` | `SATURATION` (`MODEL_VALID`) |
 | `EE04` | `d-MOSFET` `Fixed Bias` | `VDD=15V, RD=0.5kOhm, VG=+1V, IDSS=8mA, VP=-4V` | `12.500` | `1.000` | `8.750` | `1.000` | `0.000` | `8.750` | `SATURATION` (`MODEL_VALID`) |
+| `EE05` | `d-MOSFET` `Self-Bias` | `VDD=15V, RD=0.5kOhm, RS=0.2kOhm, VG=0V, IDSS=8mA, VP=-4V` | `4.689` | `-0.938` | `11.718` | `0.000` | `0.938` | `12.656` | `SATURATION` (`MODEL_VALID`) |
 | `EE06` | `d-MOSFET` `Voltage-Divider Bias` | `VDD=15V, RD=0.5kOhm, RS=0.2kOhm, R1=400kOhm, R2=100kOhm, IDSS=8mA, VP=-4V` | `11.266` | `0.747` | `7.114` | `3.000` | `2.253` | `9.367` | `SATURATION` (`MODEL_VALID`) |
 | `EE07` | `e-MOSFET` `Fixed Bias` | `VDD=15V, RD=2kOhm, VG=+4V, VT=2V, K=1mA/V^2` | `4.000` | `4.000` | `7.000` | `4.000` | `0.000` | `7.000` | `SATURATION` (`MODEL_VALID`) |
 | `EE08` | `e-MOSFET` `Voltage-Divider Bias` | `VDD=15V, RD=2kOhm, RS=0.5kOhm, R1=200kOhm, R2=100kOhm, VT=2V, K=0.5mA/V^2` | `2.000` | `4.000` | `10.000` | `5.000` | `1.000` | `11.000` | `SATURATION` (`MODEL_VALID`) |
