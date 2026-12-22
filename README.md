@@ -5,27 +5,6 @@
 
 ---
 
-## วิธีรัน Lab 06 Web UI (Quick Start)
-
-เว็บแอปเป็น static client-side ล้วน (ไม่มี build step และไม่มี dependency เพิ่ม) แต่โหลดสคริปต์เป็น ES module (`<script type="module">`) จึงต้องเปิดผ่าน local web server ไม่ใช่ `file://`
-
-1. เปิด terminal ที่โฟลเดอร์ `jfet-analyzer/` (โฟลเดอร์เดียวกับ `index.html`)
-2. รัน local server:
-
-```powershell
-py -m http.server 8000
-```
-
-3. เปิดเบราว์เซอร์ไปที่ <http://localhost:8000/>
-4. เลือกกรณีตัวอย่าง `EE01`–`EE09` หรือปรับพารามิเตอร์ในหน้าเว็บ — Q-point, แรงดันโหนด, กราฟ และขั้นตอนคำนวณจะอัปเดตทันที
-5. กดปุ่ม **ตรวจสมการ EE01–EE09** เพื่อตรวจสอบทั้ง 9 กรณีเทียบกับตารางในหัวข้อ 3
-
-> ทางเลือก: ถ้าใช้ VS Code ให้คลิกขวาที่ `index.html` → **Open with Live Server** แทนการรัน `http.server`
->
-> การรัน Lab 05 CLI (`src/jfet_model.py`, `src/self_bias.py`) ดูหัวข้อ **วิธีใช้งาน** ด้านล่าง
-
----
-
 ## 1. EE01–EE09 Coverage & Preset Status
 
 | Code | Device | Bias Topology | Key Model / Bias Relation | Preset Status |
